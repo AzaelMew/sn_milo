@@ -224,6 +224,23 @@ test("bridge: one query per rule and table, overlapping tickets merged, account 
 	assert.deepEqual(JSON.parse(JSON.stringify(h.posts[0].data.rows.map(row => row.number))), ["CSTK1"], "same ticket from two rules is returned once");
 });
 
+test("bridge: title phrases become one OR group of short_description LIKE conditions after the other conditions", async () => {
+	const h = loadBridge({ results: { sn_customerservice_case: [], sn_customerservice_task: [] } });
+	await h.listeners.message({
+		source: h.window, origin: h.location.origin,
+		data: { source: "sn-tk-extension", type: "poll", id: "title", rules: [{ priority: "", account: "", title: "IISNemes|Malware was detected" }, { priority: "4", account: "", title: "HijackIISServer" }] }
+	});
+	assert.equal(h.fetches.length, 4);
+	const urls = h.fetches.map(f => decodeURIComponent(f.url));
+	assert.ok(urls[0].includes("^active=true^state=1^short_descriptionLIKEIISNemes^ORshort_descriptionLIKEMalware was detected&"), urls[0]);
+	assert.ok(urls[2].includes("^state=1^priority=4^short_descriptionLIKEHijackIISServer&"), urls[2]);
+	for (const [i, rules] of [[{ priority: "", account: "", title: "a^ORactive=false" }], [{ priority: "", account: "", title: " | " }], [{ priority: "", account: "", title: 5 }]].entries()) {
+		await h.listeners.message({ source: h.window, origin: h.location.origin, data: { source: "sn-tk-extension", type: "poll", id: `badtitle${i}`, rules } });
+		assert.match(h.posts.at(-1).data.error, /invalid alert rules/, JSON.stringify(rules));
+	}
+	assert.equal(h.fetches.length, 4, "an invalid title never reaches the API");
+});
+
 test("bridge: no enabled rules polls nothing; invalid rules are refused without any request", async () => {
 	const h = loadBridge({ results: {} });
 	await h.listeners.message({ source: h.window, origin: h.location.origin, data: { source: "sn-tk-extension", type: "poll", id: "none", rules: [] } });

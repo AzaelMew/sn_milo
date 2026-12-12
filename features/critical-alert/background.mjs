@@ -345,7 +345,7 @@ export function createCriticalAlert({now = () => Date.now(), console = globalThi
 
   async function status(chrome, origins) {
     return {
-      rules: (({rules, error}) => ({error: error || null, enabled: enabledRules(rules).map(x => ({name: x.name, priority: x.priority, hasAccount: Boolean(x.account)}))}))(await loadRules(chrome)),
+      rules: (({rules, error}) => ({error: error || null, enabled: enabledRules(rules).map(x => ({name: x.name, priority: x.priority, hasAccount: Boolean(x.account), hasTitle: Boolean(x.title)}))}))(await loadRules(chrome)),
       dashboardTabs: (await chrome.tabs.query({url: `${origins.production}/*`})).length,
       seenMatches: (await getSeen(chrome)).size,
       health: (await chrome.storage.local.get(HEALTH_KEY))[HEALTH_KEY] || null,

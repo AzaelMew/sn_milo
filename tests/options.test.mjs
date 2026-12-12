@@ -199,7 +199,7 @@ test('invalid draft cannot be exported', async () => {
   p.nodes['rule-add'].click();
   p.nodes['rules-export'].click();
   assert.equal(p.downloads.length, 0);
-  assert.match(p.nodes['rules-error'].textContent, /priority or an account/i);
+  assert.match(p.nodes['rules-error'].textContent, /priority, an account or a title/i);
 });
 
 test('viewModel: completion actions only while an alert is not ready; checkboxes never complete migration', () => {

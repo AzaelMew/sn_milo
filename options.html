@@ -30,7 +30,7 @@
   .action-error { color: #ff9a9a; }
   #rules { margin-top: 1.5rem; }
   #rules h2 { font-size: 1.1rem; margin: 0 0 .3rem; }
-  .rule { display: grid; grid-template-columns: auto 1fr 9rem 1fr auto; gap: .5rem; align-items: center; border: 1px solid #343741; background: #1c1e23; border-radius: 6px; padding: .5rem .7rem; margin: .4rem 0; }
+  .rule { display: grid; grid-template-columns: auto 1fr 9rem 1fr 1.5fr auto; gap: .5rem; align-items: center; border: 1px solid #343741; background: #1c1e23; border-radius: 6px; padding: .5rem .7rem; margin: .4rem 0; }
   .rule input[type=text], .rule select { background: #23252b; color: #e4e4ea; border: 1px solid #3a3d46; border-radius: 4px; padding: .25rem .4rem; min-width: 0; font: inherit; }
   .rule.invalid { border-color: #7a3338; }
   .rules-actions { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin: .6rem 0; }
@@ -53,7 +53,7 @@ migration (dedupe import or an explicit first-run fallback decision, offered bel
 alone never activates them.</p>
 <section id="rules" aria-labelledby="rules-title">
   <h2 id="rules-title">Critical alert rules</h2>
-  <p class="hint">A ticket in the SOC Jono queue (active, state New) triggers an alert when it matches <em>any</em> enabled rule. Within a rule, every filled-in field must match; leave a field on "Any" / empty to ignore it. A ticket matching several rules still alerts once. Rules are stored in this browser profile only.</p>
+  <p class="hint">A ticket in the SOC Jono queue (active, state New) triggers an alert when it matches <em>any</em> enabled rule. Within a rule, every filled-in field must match; leave a field on "Any" / empty to ignore it. "Title contains" takes one or more phrases separated by <code>|</code>; the ticket title must contain at least one of them (any case), whatever the priority when Priority is "Any". A ticket matching several rules still alerts once. Rules are stored in this browser profile only.</p>
   <div id="rule-list"></div>
   <p id="rules-error" class="action-error" role="alert" hidden></p>
   <div class="rules-actions">

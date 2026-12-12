@@ -335,3 +335,23 @@ test('prerendered documents get inactive-document (not a poll failure) and healt
   const r = await (await import('./helpers/fake-chrome.mjs')).deliver(w.chrome, {feature: F, type: 'claim-poll'}, {...f.sender, documentLifecycle: 'prerender'});
   assert.deepEqual(r.response, {ok: false, error: 'inactive-document'});
 });
+
+test('rules: title phrases are optional, canonicalized, matched case-insensitively at any position and any priority', async () => {
+  const {validateRules, queryRules, matchingRules} = await import('../shared/rules.mjs');
+  const v = validateRules([
+    {id: 'critical', name: 'Critical', enabled: true, priority: '1', account: ''},
+    {id: 'iis', name: 'IIS watch', enabled: true, priority: '', account: '', title: ' IISNemes |Malware was detected|| '}
+  ]);
+  assert.equal(v.ok, true, v.error);
+  assert.deepEqual(v.rules[0], {id: 'critical', name: 'Critical', enabled: true, priority: '1', account: ''}, 'no title key when unused');
+  assert.equal(v.rules[1].title, 'IISNemes | Malware was detected');
+  assert.deepEqual(queryRules(v.rules), [{priority: '1', account: ''}, {priority: '', account: '', title: 'IISNemes|Malware was detected'}]);
+  const row = (short_description, priority = '4 - Low', state = 'New') => ({sys_id: id32('a'), priority, state, account: 'Acme Oy', short_description});
+  assert.deepEqual(matchingRules(row("Alert: 'iisnemes' exploit malware was detected"), v.rules).map(r => r.id), ['iis']);
+  assert.deepEqual(matchingRules(row('Malware was prevented'), v.rules).map(r => r.id), []);
+  assert.deepEqual(matchingRules(row('MALWARE WAS DETECTED', '1 - Critical'), v.rules).map(r => r.id), ['critical', 'iis']);
+  assert.deepEqual(matchingRules(row('IISNemes', '4 - Low', 'On Hold'), v.rules), [], 'state New still required');
+  for (const title of ['a^ORactive=false', ' | ', Array(11).fill('x').join('|'), 'x'.repeat(101), 5]) {
+    assert.equal(validateRules([{id: 'x', name: 'X', enabled: true, priority: '', account: '', title}]).ok, false, String(title));
+  }
+});

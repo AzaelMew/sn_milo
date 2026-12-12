@@ -201,9 +201,11 @@ function renderRules() {
     priority.addEventListener('change', () => { rule.priority = priority.value; setDirty(true); });
     const account = el('input', {type: 'text', value: rule.account, placeholder: 'Account (empty = any)', maxLength: 100, ariaLabel: 'Account'});
     account.addEventListener('input', () => { rule.account = account.value; setDirty(true); });
+    const title = el('input', {type: 'text', value: rule.title || '', placeholder: 'Title contains (a | b; empty = any)', maxLength: 300, ariaLabel: 'Title contains'});
+    title.addEventListener('input', () => { rule.title = title.value; setDirty(true); });
     const remove = el('button', {type: 'button', textContent: 'Delete', ariaLabel: `Delete rule ${rule.name}`});
     remove.addEventListener('click', () => { draft.splice(i, 1); setDirty(true); renderRules(); });
-    const row = el('div', {className: 'rule'}, enabled, name, priority, account, remove);
+    const row = el('div', {className: 'rule'}, enabled, name, priority, account, title, remove);
     row.dataset.ruleId = rule.id;
     ruleList.append(row);
   });

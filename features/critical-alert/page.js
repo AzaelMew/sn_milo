@@ -28,12 +28,18 @@
 	const TABLES = ["sn_customerservice_case", "sn_customerservice_task"];
 	const ruleQuery = rule => BASE_QUERY +
 		(rule.priority ? `^priority=${rule.priority}` : "") +
-		(rule.account ? `^account.name=${rule.account}` : "");
+		(rule.account ? `^account.name=${rule.account}` : "") +
+		// Title phrases go last: each ^OR binds to the condition before it, so they form one (a OR b OR ...) group.
+		titlePhrases(rule.title).map((p, i) => `^${i ? "OR" : ""}short_descriptionLIKE${p}`).join("");
+	const titlePhrases = title => typeof title === "string" ? title.split("|").map(s => s.trim()).filter(Boolean) : [];
 	// Defence in depth (the worker already validates): never splice anything unexpected into an encoded query.
 	function validRules(rules) {
 		return Array.isArray(rules) && rules.length <= MAX_RULES && rules.every(r => r && typeof r === "object" &&
 			/^[1-5]?$/.test(r.priority) && typeof r.account === "string" && r.account.length <= 100 &&
-			!/[\^\u0000-\u001f\u007f]/.test(r.account) && (r.priority || r.account));
+			!/[\^\u0000-\u001f\u007f]/.test(r.account) &&
+			(r.title === undefined || (typeof r.title === "string" && r.title.length <= 300 &&
+				!/[\^\u0000-\u001f\u007f]/.test(r.title) && titlePhrases(r.title).length <= 10)) &&
+			(r.priority || r.account || titlePhrases(r.title).length));
 	}
 	const FIELDS = "sys_id,number,priority,state,short_description,account";
 
